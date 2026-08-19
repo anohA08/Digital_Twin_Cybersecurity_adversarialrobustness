@@ -1,29 +1,34 @@
 from detector import AttackDetector
 
-detector = AttackDetector(threshold=15)
 
-values = [
+def test_detector_no_attack_for_small_change():
 
-    50,
-    51,
-    52,
-    53,
-    54,
-    80,
-    81,
-    55,
-    56,
-]
+    detector = AttackDetector(threshold=15)
 
-for soc in values:
+    detector.detect(50)
+    detector.detect(55)
 
-    detector.detect(soc)
+    assert detector.attack_detected is False
 
-    print(
-        soc,
-        detector.attack_detected
-    )
 
-print()
+def test_detector_detects_large_change():
 
-print(detector.statistics())
+    detector = AttackDetector(threshold=15)
+
+    detector.detect(50)
+    detector.detect(80)
+
+    assert detector.attack_detected is True
+
+
+def test_detector_statistics():
+
+    detector = AttackDetector(threshold=15)
+
+    detector.detect(50)
+    detector.detect(80)
+
+    stats = detector.statistics()
+
+    assert stats["Measurements"] == 2
+    assert stats["Detections"] == 1
