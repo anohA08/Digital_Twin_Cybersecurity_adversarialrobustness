@@ -29,3 +29,7 @@ Thumbs.db
 # Generated reports (optional)
 results/*.csv
 results/*.txt
+
+# Generated simulation results
+results/*.png
+results/*.log
