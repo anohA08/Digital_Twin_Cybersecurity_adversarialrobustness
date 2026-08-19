@@ -1,0 +1,26 @@
+BESS Validation Report
+----------------------
+Maximum SOC : 100.00
+Minimum SOC : 20.00
+Maximum Energy : 100.00
+Minimum Energy : 20.00
+
+Cybersecurity Evaluation
+------------------------
+Simulation Steps: 24
+Spoofing Attacks: 7
+Replay Attacks: 4
+Advanced Detections: 19
+Detection Rate: 172.73%
+False Alarms: 9
+
+Evaluation Metrics
+------------------
+TP: 10
+FP: 9
+TN: 4
+FN: 1
+Accuracy: 0.583
+Precision: 0.526
+Recall: 0.909
+F1 Score: 0.667

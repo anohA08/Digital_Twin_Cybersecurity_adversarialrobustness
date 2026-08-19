@@ -1,6 +1,12 @@
 import pandas as pd
 import config
 
+import os
+
+os.makedirs("results/figures", exist_ok=True)
+os.makedirs("results/data", exist_ok=True)
+os.makedirs("results/reports", exist_ok=True)
+
 from battery import Battery
 from utils import load_data
 from simulation import Simulation
@@ -48,8 +54,7 @@ digital_twin = DigitalTwin(twin_battery)
 # ------------------------------------
 # Load Dataset
 # ------------------------------------
-
-data = load_data("Bess_data.csv")
+data = load_data("results/data/Bess_data.csv")
 
 # ------------------------------------
 # Run Simulation
@@ -64,11 +69,8 @@ simulation = Simulation(
 results = simulation.run()
 
 # ------------------------------------
-# Basic Statistics
+# Experiment Summary
 # ------------------------------------
-
-print()
-print(results.describe())
 
 maximum_soc = results["SOC"].max()
 minimum_soc = results["SOC"].min()
@@ -76,47 +78,48 @@ minimum_soc = results["SOC"].min()
 maximum_energy = results["Energy"].max()
 minimum_energy = results["Energy"].min()
 
-print("\nMaximum SOC:", maximum_soc)
-print("Minimum SOC:", minimum_soc)
-
-print("\nMaximum Energy:", maximum_energy)
-print("Minimum Energy:", minimum_energy)
-
-# ------------------------------------
-# Detector Statistics
-# ------------------------------------
-
-print("\n========== Basic Detector Statistics ==========")
-print(simulation.detector.statistics())
-
-print("\n========== Advanced Detector Statistics ==========")
-print(simulation.advanced_detector.statistics())
-
-# ------------------------------------
-# Evaluation Metrics
-# ------------------------------------
-
 stats = simulation.evaluation.statistics()
 
-print("\n========== Evaluation Metrics ==========")
+spoofing_attacks = results["Attack"].sum()
+replay_attacks = results["Replay Attack"].sum()
+total_attacks = spoofing_attacks + replay_attacks
+
+basic_alerts = results["Attack_Detected"].sum()
+advanced_alerts = results["Advanced_Attack_Detected"].sum()
+
+print("\n" + "=" * 65)
+print("        BESS DIGITAL TWIN CYBERSECURITY EXPERIMENT")
+print("=" * 65)
+
+print("\nBattery Statistics")
+print("-" * 65)
+print(f"Maximum SOC               : {maximum_soc:.2f}%")
+print(f"Minimum SOC               : {minimum_soc:.2f}%")
+print(f"Maximum Energy            : {maximum_energy:.2f} kWh")
+print(f"Minimum Energy            : {minimum_energy:.2f} kWh")
+
+print("\nAttack Summary")
+print("-" * 65)
+print(f"Simulation Steps          : {len(results)}")
+print(f"Spoofing Attacks          : {spoofing_attacks}")
+print(f"Replay Attacks            : {replay_attacks}")
+print(f"Total Attacks             : {total_attacks}")
+
+print("\nDetector Summary")
+print("-" * 65)
+print(f"Basic Detector Alerts     : {basic_alerts}")
+print(f"Advanced Detector Alerts  : {advanced_alerts}")
+
+print("\nPerformance Metrics")
+print("-" * 65)
 
 for key, value in stats.items():
     if isinstance(value, float):
-        print(f"{key}: {value:.3f}")
+        print(f"{key:<28}: {value:.3f}")
     else:
-        print(f"{key}: {value}")
+        print(f"{key:<28}: {value}")
 
-# ------------------------------------
-# Overall Evaluation
-# ------------------------------------
-
-print("\n========== Overall Evaluation ==========")
-
-print("Total Simulation Steps :", len(results))
-print("Spoofing Attacks       :", results["Attack"].sum())
-print("Replay Attacks         :", results["Replay Attack"].sum())
-print("Basic Detector Alerts  :", results["Attack_Detected"].sum())
-print("Advanced Detector Alerts:", results["Advanced_Attack_Detected"].sum())
+print("=" * 65)
 
 print("\n========== Detector Results ==========\n")
 
@@ -161,14 +164,20 @@ false_alarms = len(
     ]
 )
 
-print(f"\nDetection Rate : {detection_rate:.2f}%")
-print("False Alarms  :", false_alarms)
+print("\nAdditional Metrics")
+print("-" * 65)
+print(f"Detection Rate          : {detection_rate:.2f}%")
+print(f"False Alarms            : {false_alarms}")
+print("=" * 65)
 
 # ------------------------------------
 # Save Validation Report
 # ------------------------------------
 
-with open("results/validation_report.txt", "w") as file:
+with open(
+    "results/reports/validation_report.txt",
+    "w"
+) as file:
 
     file.write("BESS Validation Report\n")
     file.write("----------------------\n")
@@ -201,7 +210,7 @@ with open("results/validation_report.txt", "w") as file:
 # ------------------------------------
 
 results.to_csv(
-    "results/simulation_results.csv",
+    "results/data/simulation_results.csv",
     index=False,
 )
 
@@ -209,7 +218,7 @@ results.to_csv(
 # Full Results
 # ------------------------------------
 
-print(results)
+#print(results)
 
 # ------------------------------------
 # Plots
