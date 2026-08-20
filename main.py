@@ -110,6 +110,9 @@ print("-" * 65)
 print(f"Basic Detector Alerts     : {basic_alerts}")
 print(f"Advanced Detector Alerts  : {advanced_alerts}")
 
+print("\n========== Physics Validation ==========")
+print(simulation.physics_validator.statistics())
+
 print("\nPerformance Metrics")
 print("-" * 65)
 

@@ -8,6 +8,7 @@ from detector import AttackDetector
 from replay_attack import ReplayAttack
 from advanced_detector import AdvancedAttackDetector
 from evaluation import DetectorEvaluation
+from physics_validator import PhysicsValidator
 
 
 class Simulation:
@@ -50,6 +51,8 @@ class Simulation:
         )
 
         self.evaluation = DetectorEvaluation()
+
+        self.physics_validator = PhysicsValidator()
 
     def run(self):
 
@@ -110,6 +113,7 @@ class Simulation:
             measured_soc = self.sensor.measure_soc(
                 true_soc
             )
+            physics_result = self.physics_validator.validate(measured_soc)
 
             # ------------------------------------
             # Cyber Attack Simulation
@@ -204,6 +208,8 @@ class Simulation:
                     "Attack_Detected": attack_detected,
                     "Advanced_Attack_Detected": advanced_attack_detected,
                     "Advanced_Attack_Type": advanced_attack_type,
+                    "Physics_Valid": physics_result["valid"],
+                    "Physics_Violations": ", ".join(physics_result["violations"]),
                 }
             )
 
